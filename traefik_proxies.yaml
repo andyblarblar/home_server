@@ -55,5 +55,5 @@ http:
     # Deny-by-path for the restart route
     jf-restart-block:
       replacePathRegex:
-        regex: ^/(?i:[Ss]ystem/[Rr]estart)$
+        regex: ^/(?i:[Ss]ystem/[Rr]estart)/?$
         replacement: /web/index.html
