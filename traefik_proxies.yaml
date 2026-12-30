@@ -10,6 +10,8 @@ http:
       rule: Host(`mealie.ealovega.dev`)
       tls:
         certResolver: lets_provider
+      middlewares:
+        - mealie-ratelimit
     jellyfin:
       entryPoints:
         - websecure
@@ -18,6 +20,14 @@ http:
       rule: Host(`jf.ealovega.dev`)
       tls:
         certResolver: lets_provider
+      middlewares:
+        # Throttle credential stuffing / username enumeration against
+        # Jellyfin's login + QuickConnect poll endpoints
+        - jf-auth-ratelimit
+        # Block unauthenticated server restarts: Jellyfin's LAN-trust
+        # policy sees Traefik's LAN IP as the peer and authorizes
+        # POST /System/Restart for every internet client
+        - jf-restart-block
 
   # Add the service
   services:
@@ -31,3 +41,19 @@ http:
         servers:
           # NAS IP TODO parm somehow or use a hostname
           - url: http://192.168.10.106:30013/
+
+  middlewares:
+    # 30 req/min burst, 120/min sustained, per source IP
+    jf-auth-ratelimit:
+      rateLimit:
+        average: 120
+        burst: 30
+    mealie-ratelimit:
+      rateLimit:
+        average: 60
+        burst: 20
+    # Deny-by-path for the restart route
+    jf-restart-block:
+      replacePathRegex:
+        regex: ^/[Ss]ystem/[Rr]estart$
+        replacement: /web/index.html

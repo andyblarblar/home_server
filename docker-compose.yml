@@ -7,7 +7,7 @@ include:
 services:
   # Reverse proxy
   balancer:
-    image: traefik
+    image: traefik:v3.6
     environment:
       - CLOUDFLARE_DNS_API_TOKEN_FILE=/run/secrets/cf_dns_token
     ports:
@@ -16,8 +16,9 @@ services:
       - "591:591"
       - "8443:8443"
       - "443:443"
-      # The Web UI (enabled by --api.insecure=true)
-      - "8080:8080"
+      # The Web UI (enabled by --api.insecure=true) — LAN-only via
+      # traefik.yml api.dashboard + published on the host bridge only.
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml
       - ./traefik_proxies.yaml:/etc/traefik/statics/traefik_proxies.yaml

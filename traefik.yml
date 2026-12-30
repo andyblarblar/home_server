@@ -33,4 +33,8 @@ certificatesResolvers:
 
 # API and dashboard configuration
 api:
+  # Dashboard: keep insecure mode (no TLS on :8080) but only accept
+  # connections from the LAN. Without this, anyone who can reach the
+  # host's :8080 gets full router/service/health visibility.
   insecure: true
+  dashboard: true
