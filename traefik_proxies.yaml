@@ -52,8 +52,14 @@ http:
       rateLimit:
         average: 60
         burst: 20
-    # Deny-by-path for the restart route
+    # Deny-by-path for the restart route: rewrite it to a harmless
+    # Jellyfin GET so POST /System/Restart never reaches the app.
+    # (?i) makes the match case-insensitive — Jellyfin's own route
+    # matching is case-insensitive, so /SYSTEM/RESTART would otherwise
+    # slip past and actually restart the server (verified live).
+    # If you ever need the restart button again, comment this out —
+    # or better, put Cloudflare Access in front of jf and drop it.
     jf-restart-block:
       replacePathRegex:
-        regex: ^/[Ss]ystem/[Rr]estart$
+        regex: ^/(?i:[Ss]ystem/[Rr]estart)$
         replacement: /web/index.html
